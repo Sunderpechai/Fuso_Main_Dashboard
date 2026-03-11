@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Detail - ELFORGE Energy Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg">ELFORGE</div>
+                        <div class="text-xs text-slate-500">Energy Monitor</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="/dashboard" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Dashboard
+                </a>
+                <a href="/plants" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition bg-blue-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Plants
+                </a>
+            </nav>
+            
+            <div class="p-4 border-t border-slate-800">
+                <div class="flex items-center gap-3 px-4 py-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center font-bold" id="user-initial">A</div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium" id="user-name">Admin</div>
+                        <div class="text-xs text-slate-500">Administrator</div>
+                    </div>
+                    <button onclick="logout()" class="p-2 hover:bg-slate-800 rounded-lg">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="flex-1 lg:ml-64 flex flex-col">
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6">
+                <div class="flex items-center gap-4">
+                    <a href="/plants" class="p-2 hover:bg-slate-100 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </a>
+                    <h1 class="text-xl font-bold text-slate-800" id="plant-title">Plant Detail</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-sm font-mono text-slate-600" id="clock">00:00:00</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-4 lg:p-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="text-sm font-medium text-slate-500 mb-2">Today's Energy</div>
+                        <div class="text-2xl font-bold text-slate-800" id="kpi-today-energy">0</div>
+                        <div class="text-xs text-slate-500">kWh</div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="text-sm font-medium text-slate-500 mb-2">MTD Energy</div>
+                        <div class="text-2xl font-bold text-slate-800" id="kpi-mtd-energy">0</div>
+                        <div class="text-xs text-slate-500">kWh</div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="text-sm font-medium text-slate-500 mb-2">Today's Production</div>
+                        <div class="text-2xl font-bold text-slate-800" id="kpi-today-production">0</div>
+                        <div class="text-xs text-slate-500">Units</div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="text-sm font-medium text-slate-500 mb-2">MTD Production</div>
+                        <div class="text-2xl font-bold text-slate-800" id="kpi-mtd-production">0</div>
+                        <div class="text-xs text-slate-500">Units</div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="text-sm font-medium text-slate-500 mb-2">Efficiency</div>
+                        <div class="text-2xl font-bold text-slate-800" id="kpi-efficiency">0</div>
+                        <div class="text-xs text-slate-500">kWh/Unit</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 mb-4">Energy Trend (30 Days)</h3>
+                        <div id="chart-energy" class="h-72"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 mb-4">Meters Status</h3>
+                        <div id="chart-meters" class="h-72"></div>
+                    </div>
+                </div>
+
+                <!-- Meters List -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Meters</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-slate-200">
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Name</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Unit</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meters-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Production History -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Recent Production</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-slate-200">
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Quantity</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Shift</th>
+                                    <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="production-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        const API_URL = '/api';
+        let plantId = null;
+        let energyChart = null;
+        let metersChart = null;
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getHeaders() {
+            return {
+                'Authorization': `Bearer ${getToken()}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function checkAuth() {
+            if (!getToken()) {
+                window.location.href = '/login';
+            }
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.name) {
+                document.getElementById('user-name').textContent = user.name;
+                document.getElementById('user-role').textContent = user.role;
+                document.getElementById('user-initial').textContent = user.name.charAt(0).toUpperCase();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        function initClock() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('clock').textContent = now.toLocaleTimeString();
+            }, 1000);
+        }
+
+        async function loadPlantDetail() {
+            const pathParts = window.location.pathname.split('/');
+            plantId = pathParts[pathParts.length - 1];
+            
+            if (!plantId || isNaN(plantId)) {
+                window.location.href = '/plants';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/plants/${plantId}/detail`, { headers: getHeaders() });
+                const data = await res.json();
+                
+                if (res.status !== 200) {
+                    alert('Plant not found');
+                    window.location.href = '/plants';
+                    return;
+                }
+
+                document.getElementById('plant-title').textContent = data.plant.name;
+                document.title = `${data.plant.name} - ELFORGE`;
+
+                // Update KPIs
+                document.getElementById('kpi-today-energy').textContent = data.kpis.today_energy?.toLocaleString() || 0;
+                document.getElementById('kpi-mtd-energy').textContent = data.kpis.mtd_energy?.toLocaleString() || 0;
+                document.getElementById('kpi-today-production').textContent = data.kpis.today_production?.toLocaleString() || 0;
+                document.getElementById('kpi-mtd-production').textContent = data.kpis.mtd_production?.toLocaleString() || 0;
+                document.getElementById('kpi-efficiency').textContent = data.kpis.efficiency || 0;
+
+                // Meters table
+                document.getElementById('meters-table').innerHTML = data.meters.map(m => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-3 px-4 font-medium">${m.name}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs ${m.type === 'main' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}">${m.type}</span></td>
+                        <td class="py-3 px-4">${m.unit}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs ${m.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${m.status}</span></td>
+                    </tr>
+                `).join('');
+
+                // Energy chart
+                renderEnergyChart(data.daily_data);
+                
+                // Meters chart
+                const mainCount = data.meters.filter(m => m.type === 'main').length;
+                const utilCount = data.meters.filter(m => m.type === 'utility').length;
+                renderMetersChart(mainCount, utilCount);
+
+                // Load production
+                loadProduction();
+            } catch (err) {
+                console.error('Error loading plant detail:', err);
+            }
+        }
+
+        function renderEnergyChart(data) {
+            const options = {
+                series: [{ name: 'Energy (kWh)', data: data.map(d => d.consumption) }],
+                chart: { type: 'area', height: 280, toolbar: { show: false } },
+                colors: ['#4F46E5'],
+                fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.1 } },
+                stroke: { curve: 'smooth', width: 2 },
+                xaxis: { categories: data.map(d => d.date), labels: { rotate: -45 } },
+                tooltip: { y: { formatter: val => val.toFixed(2) + ' kWh' } }
+            };
+
+            if (energyChart) energyChart.destroy();
+            energyChart = new ApexCharts(document.querySelector('#chart-energy'), options);
+            energyChart.render();
+        }
+
+        function renderMetersChart(main, utility) {
+            const options = {
+                series: [main, utility],
+                chart: { type: 'donut', height: 280 },
+                labels: ['Main Meters', 'Utility Meters'],
+                colors: ['#4F46E5', '#10B981'],
+                legend: { position: 'bottom' },
+                plotOptions: { pie: { donut: { size: '65%' } } }
+            };
+
+            if (metersChart) metersChart.destroy();
+            metersChart = new ApexCharts(document.querySelector('#chart-meters'), options);
+            metersChart.render();
+        }
+
+        async function loadProduction() {
+            try {
+                const res = await fetch(`${API_URL}/plants/${plantId}/production?from_date=${new Date(Date.now() - 30*24*60*60*1000).toISOString().split('T')[0]}`, { headers: getHeaders() });
+                const data = await res.json();
+
+                document.getElementById('production-table').innerHTML = data.slice(0, 10).map(p => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-3 px-4">${p.date}</td>
+                        <td class="py-3 px-4 font-semibold text-green-600">${p.quantity}</td>
+                        <td class="py-3 px-4">${p.shift}</td>
+                        <td class="py-3 px-4 text-sm text-slate-500">${p.notes || '-'}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading production:', err);
+            }
+        }
+
+        checkAuth();
+        initClock();
+        loadPlantDetail();
+    </script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ELFORGE Energy Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg">Fuso</div>
+                        <div class="text-xs text-slate-500">Glass india pvt ltd  </div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="#" onclick="showPage('dashboard')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="dashboard">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Dashboard>
+                <a href="#" onclick="showPage('plants
+                </a')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="plants">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Plants
+                </a>
+                <a href="#" onclick="showPage('meters')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="meters">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Meters
+                </a>
+                <a href="#" onclick="showPage('readings')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="readings">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    Readings Entry
+                </a>
+                <a href="#" onclick="showPage('production')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="production">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Production Entry
+                </a>
+                <a href="#" onclick="showPage('reports')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="reports">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Reports
+                </a>
+                <a href="#" onclick="showPage('settings')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="settings">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Settings
+                </a>
+                <a href="#" onclick="showPage('alerts')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition" data-page="alerts">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    Alerts
+                </a>
+            </nav>
+            
+            <div class="p-4 border-t border-slate-800">
+                <div class="flex items-center gap-3 px-4 py-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center font-bold" id="user-initial">A</div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium" id="user-name">Admin</div>
+                        <div class="text-xs text-slate-500" id="user-role">Administrator</div>
+                    </div>
+                    <button onclick="logout()" class="p-2 hover:bg-slate-800 rounded-lg transition">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 lg:ml-64 flex flex-col">
+            <!-- Header -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 hover:bg-slate-100 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                
+                <h1 class="text-xl font-bold text-slate-800 hidden lg:block">Energy Monitoring Dashboard</h1>
+                
+                <div class="flex items-center gap-4">
+                    <div class="text-sm font-mono text-slate-600" id="clock">00:00:00</div>
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-full">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs font-medium text-green-700">Live</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 overflow-y-auto p-4 lg:p-6">
+                
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page-content">
+                    <!-- Filters -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6">
+                        <div class="flex flex-wrap gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Date</label>
+                                <input type="date" id="filter-date" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Plant</label>
+                                <select id="filter-plant" class="border border-slate-200 rounded-lg px-3 py-2 text-sm min-w-40">
+                                    <option value="">All Plants</option>
+                                </select>
+                            </div>
+                            <button onclick="loadDashboard()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-slate-500">Total Energy Today</span>
+                                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold text-slate-800" id="kpi-total-energy">0</div>
+                            <div class="text-xs text-slate-500">kWh</div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-slate-500">MTD Energy</span>
+                                <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold text-slate-800" id="kpi-mtd-energy">0</div>
+                            <div class="text-xs text-slate-500">kWh</div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-slate-500">Utilities</span>
+                                <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold text-slate-800" id="kpi-utilities">0</div>
+                            <div class="text-xs text-slate-500">kWh</div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-slate-500">Production</span>
+                                <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold text-slate-800" id="kpi-production">0</div>
+                            <div class="text-xs text-slate-500">Units</div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-slate-500">kWh/Unit</span>
+                                <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold text-slate-800" id="kpi-efficiency">0</div>
+                            <div class="text-xs text-slate-500">Efficiency</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="text-sm font-bold text-slate-800 mb-4">Daily Energy Trend</h3>
+                            <div id="chart-daily" class="h-72"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="text-sm font-bold text-slate-800 mb-4">Plant-wise Comparison</h3>
+                            <div id="chart-plant" class="h-72"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="text-sm font-bold text-slate-800 mb-4">Utilities Consumption</h3>
+                            <div id="chart-utilities" class="h-72"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="text-sm font-bold text-slate-800 mb-4">Energy vs Production</h3>
+                            <div id="chart-efficiency" class="h-72"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plants Page -->
+                <div id="page-plants" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-bold text-slate-800">Plants Management</h2>
+                            <button onclick="showPlantModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Add Plant</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Name</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Code</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Location</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plants-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meters Page -->
+                <div id="page-meters" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-bold text-slate-800">Meters Management</h2>
+                            <button onclick="showMeterModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Add Meter</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Name</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Plant</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Unit</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="meters-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Readings Page -->
+                <div id="page-readings" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Add Reading</h2>
+                        <form id="reading-form" onsubmit="submitReading(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Date</label>
+                                <input type="date" name="date" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Meter</label>
+                                <select name="meter_id" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Opening Reading</label>
+                                <input type="number" step="0.01" name="opening" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Closing Reading</label>
+                                <input type="number" step="0.01" name="closing" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Shift</label>
+                                <select name="shift" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Notes</label>
+                                <input type="text" name="notes" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-medium text-slate-500 mb-1">&nbsp;</label>
+                                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Submit Reading</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Recent Readings</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Plant</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Meter</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Opening</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Closing</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Consumption</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Shift</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="readings-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Production Page -->
+                <div id="page-production" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Add Production</h2>
+                        <form id="production-form" onsubmit="submitProduction(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Date</label>
+                                <input type="date" name="date" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Plant</label>
+                                <select name="plant_id" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Quantity</label>
+                                <input type="number" step="0.01" name="quantity" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Shift</label>
+                                <select name="shift" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-4">
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Notes</label>
+                                <input type="text" name="notes" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div class="md:col-span-4">
+                                <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition">Submit Production</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Recent Production</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Plant</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Quantity</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Shift</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="production-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="page-reports" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Export Reports</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">From Date</label>
+                                <input type="date" id="report-from" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">To Date</label>
+                                <input type="date" id="report-to" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Report Type</label>
+                                <select id="report-type" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                                    <option value="daily">Daily Report</option>
+                                    <option value="monthly">Monthly Summary</option>
+                                    <option value="production">Production Report</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">&nbsp;</label>
+                                <button onclick="exportReport()" class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition w-full">Export CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4">Report Summary</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="report-summary">
+                            <div class="p-4 bg-blue-50 rounded-xl">
+                                <div class="text-sm text-blue-600 mb-1">Total Energy</div>
+                                <div class="text-2xl font-bold text-blue-800" id="summary-energy">0</div>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded-xl">
+                                <div class="text-sm text-green-600 mb-1">Total Production</div>
+                                <div class="text-2xl font-bold text-green-800" id="summary-production">0</div>
+                            </div>
+                            <div class="p-4 bg-purple-50 rounded-xl">
+                                <div class="text-sm text-purple-600 mb-1">Efficiency</div>
+                                <div class="text-2xl font-bold text-purple-800" id="summary-efficiency">0</div>
+                            </div>
+                            <div class="p-4 bg-orange-50 rounded-xl">
+                                <div class="text-sm text-orange-600 mb-1">Readings</div>
+                                <div class="text-2xl font-bold text-orange-800" id="summary-readings">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="page-settings" class="page-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">General Settings</h3>
+                            <form id="settings-form" onsubmit="saveSettings(event)">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">Company Name</label>
+                                        <input type="text" id="company_name" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">Tariff Rate (per kWh)</label>
+                                        <input type="number" step="0.01" id="tariff_rate" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">Currency</label>
+                                        <select id="currency" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                            <option value="INR">INR (₹)</option>
+                                            <option value="USD">USD ($)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">Alert Email</label>
+                                        <input type="email" id="alert_email" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                    </div>
+                                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700">Save Settings</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">Alert Thresholds</h3>
+                            <form id="alert-form" onsubmit="saveAlertSettings(event)">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">High Consumption (kWh)</label>
+                                        <input type="number" step="1" id="high_consumption_threshold" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-600 mb-1">Low Power Factor</label>
+                                        <input type="number" step="0.01" id="low_power_factor_threshold" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+                                    </div>
+                                    <button type="submit" class="w-full bg-orange-600 text-white py-2 rounded-lg font-medium hover:bg-orange-700">Save Thresholds</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 lg:col-span-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold text-slate-800">User Management</h3>
+                                <button onclick="showUserModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">Add User</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-slate-200">
+                                            <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Name</th>
+                                            <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Email</th>
+                                            <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Role</th>
+                                            <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-table"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Page -->
+                <div id="page-alerts" class="page-content hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-slate-800">System Alerts</h3>
+                            <button onclick="checkAlerts()" class="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700">Check Alerts</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-slate-200">
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Plant</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Message</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+                                        <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alerts-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800" id="modal-title">Modal</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-lg">&times;</button>
+            </div>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
